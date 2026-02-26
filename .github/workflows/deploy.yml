@@ -1,0 +1,35 @@
+name: Lolipop Auto Deploy
+
+# mainブランチにファイルを保存（Push）した時に実行されます
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy-job:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. GitHub上のファイルを取得します
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2. ロリポップへファイルを転送します
+      - name: SFTP Deploy
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          # --- 接続情報（Organization Secretsから自動取得） ---
+          server: ${{ secrets.LOLIPOP_HOST }}
+          username: ${{ secrets.LOLIPOP_USER }}
+          password: ${{ secrets.LOLIPOP_PASSWORD }}
+          port: 2222
+          protocol: sftp
+
+          # --- 送り先の設定 ---
+          # フルパス(/home/users/0/sub.jp-houseinfo/web/)と
+          # 公開フォルダ(houseinfo/lp/test-site/)を合体させた最終形です
+          server-dir: /home/users/0/sub.jp-houseinfo/web/houseinfo/lp/test-site/
+
+          # --- オプション ---
+          # サーバーにある不要なファイルを削除したくない場合は false にしてください
+          delete-removed: false
